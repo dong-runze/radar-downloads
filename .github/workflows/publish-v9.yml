@@ -1,0 +1,94 @@
+name: 发布雷达离线版 v9
+on:
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: radar-offline-v9
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'dong-runze/radar-downloads' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    env:
+      FILE: radar-v9.zip
+      SIZE: '1151312188'
+      SHA256: 54a958a5fc7089fceccc298c1f7f46f3445a87aff3f85faf4fe0c4ee136f9945
+    steps:
+      - name: 从公开站读取已核验的快照
+        run: |
+          python3 -u - <<'PY'
+          import os, time, http.client
+          from urllib.request import Request, urlopen
+          file = os.environ['FILE']
+          size = int(os.environ['SIZE'])
+          url = 'https://radar.liunian114.chatgpt.site/downloads/' + file
+          count = 0
+          with open(file, 'xb') as dest:
+              for attempt in range(7):
+                  start = dest.tell()
+                  if start == size:
+                      break
+                  headers = {'Range': f'bytes={start}-'} if start else {}
+                  try:
+                      with urlopen(Request(url, headers=headers), timeout=80) as source:
+                          assert source.status == (206 if start else 200)
+                          if start:
+                              assert source.headers.get('Content-Range') == f'bytes {start}-{size-1}/{size}'
+                          assert int(source.headers['Content-Length']) == size-start
+                          while chunk := source.read(1024 * 1024):
+                              dest.write(chunk)
+                              if dest.tell() // (128*1024*1024) > count:
+                                  count += 1
+                                  print(dest.tell(), '/', size)
+                  except (OSError, http.client.HTTPException) as e:
+                      print(type(e).__name__, getattr(e, 'code', ''), dest.tell())
+                      time.sleep(min(2**attempt, 12))
+              if dest.tell() != size:
+                  raise RuntimeError(f'Received {dest.tell()} of {size} bytes')
+          PY
+      - name: 校验 SHA-256、ZIP 完整性和入口文件
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' "$SHA256" "$FILE" > "$FILE.sha256"
+          sha256sum --check "$FILE.sha256"
+          unzip -tq "$FILE"
+          python3 - <<'PY'
+          import os, zipfile
+          with zipfile.ZipFile(os.environ['FILE']) as z:
+              files = z.namelist()
+              assert len(files) == len(set(files)) == 165
+              assert {'index.html', 'media/index.html', 'source/server.py'}.issubset(files)
+              assert sum(p.startswith('media/video-') for p in files) == 25
+              assert sum(p.startswith('media/image-') for p in files) == 42
+          PY
+      - name: 发布完整离线包和校验文件
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v9 "$FILE" "$FILE.sha256" --repo "$GITHUB_REPOSITORY" --target main \
+            --title 'AI 新知 · 技术栈雷达离线版 v9' \
+            --notes '2026 年 12 月 21 日快照，包含交互雷达、36 讲课程、58 篇文章、25 段视频原片和 42 张原图。另有 24 段嵌入视频及外部资料需要联网。
+
+          请下载下方 **radar-v9.zip**（1.15 GB）。完整解压到新文件夹后，双击 **index.html** 即可打开。建议预留 2.5 GB 磁盘空间。GitHub 自动生成的 Source code 包只包含下载说明和发布流程。
+
+          SHA-256 `54a958a5fc7089fceccc298c1f7f46f3445a87aff3f85faf4fe0c4ee136f9945`'
+      - name: 验证公开链接可匿名下载整个文件
+        run: |
+          set -euo pipefail
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v9"
+          mkdir -p verify
+          cd verify
+          for asset in "$FILE.sha256" "$FILE"; do
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors \
+              --proto '=https' "$base/$asset" --output "$asset"
+          done
+          cmp "$FILE.sha256" "../$FILE.sha256"
+          sha256sum --check "$FILE.sha256"
+          cmp "$FILE" "../$FILE"
+          echo "Verified the complete public download ($SIZE bytes)."

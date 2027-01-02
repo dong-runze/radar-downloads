@@ -1,18 +1,22 @@
 # AI 新知 · 技术栈雷达离线版
 
-**[下载完整网站 v20（ZIP，1.84 GB）](https://github.com/dong-runze/radar-downloads/releases/download/v20/radar-v20.zip)**　·　[SHA-256 校验文件](https://github.com/dong-runze/radar-downloads/releases/download/v20/radar-v20.zip.sha256)　·　[版本说明](https://github.com/dong-runze/radar-downloads/releases/tag/v20)　·　[在线浏览](https://radar.liunian114.chatgpt.site)
+**[下载完整网站 v23（ZIP，1.84 GB）](https://github.com/dong-runze/radar-downloads/releases/download/v23/radar-v23.zip)**　·　[SHA-256 校验文件](https://github.com/dong-runze/radar-downloads/releases/download/v23/radar-v23.zip.sha256)　·　[版本说明](https://github.com/dong-runze/radar-downloads/releases/tag/v23)　·　[在线浏览](https://radar.liunian114.chatgpt.site)
 
 ## 如何打开
 
-1. 下载 **radar-v20.zip**，建议预留 4 GB 磁盘空间。GitHub 自动生成的 Source code 和 Code → Download ZIP 只包含仓库说明与发布流程。
+1. 下载 **radar-v23.zip**，建议预留 4 GB 磁盘空间。GitHub 自动生成的 Source code 和 Code → Download ZIP 只包含仓库说明与发布流程。
 2. 将完整 ZIP 解压到一个新文件夹。保留 `media`、`source` 与首页的相对位置。
 3. 双击根目录的 `index.html`，使用近期版本的 Edge、Chrome 或 Firefox 浏览。无需安装开发工具或启动服务器。
 
-## 第一次使用
+## 跟着指引看第一个案例
 
-左右拖动雷达，近处的两个区域显示技术名称。点颜色和成熟度可组合筛选。点技术名称预览案例，再点一次看详情和出处。右上角可切换中英文。
+1. 在雷达图例中点 **智能体与协作**，雷达会转到相应区域。
+2. 在 **方案成熟度** 中点 **业务应用**，可看到 7 项技术。
+3. 点 **查看案例与原理** 阅读案例和来源。也可以点“完成”继续浏览，保留当前筛选。
 
-首页提供五步操作指引，支持边看边试。点“跳过”或按 Esc 随时退出。点页顶问号可以重新开始，页尾也有完整读图说明。
+指引卡和页头都能切换 **EN / 中文**，已选条件和当前步骤会保留。每次打开或刷新首页会显示指引，点“跳过”或按 Esc 可关闭。读完案例回到首页不会重复弹出，点右上角“指引”可以重看。
+
+左右拖动雷达可以查看其他方向。近处的两个区域显示技术名称。首页下方的栏目与主菜单一一对应。
 
 | 栏目 | 可以看到什么 |
 | --- | --- |
@@ -30,18 +34,18 @@
 
 ## 下载校验
 
-`radar-v20.zip` 共 1,841,570,916 字节。Windows 用户可在下载目录用 PowerShell 核对。
+`radar-v23.zip` 共 1,841,573,514 字节。Windows 用户可在下载目录用 PowerShell 核对。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\radar-v20.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\radar-v23.zip
 ```
 
 将结果与下方的 SHA-256 比对，大小写不限。
 
 ```text
-d5c83b4147b26e652d0b72e613c89635d7fdf9874385e062826d509792954aa5
+eeb5a33084eba1f1616bac9ac66a49bc16b2f58e1048311a86df4c1770c7b9c3
 ```
 
-Linux 用户可在同一目录下载 ZIP 和校验文件，执行 `sha256sum -c radar-v20.zip.sha256`。
+Linux 用户可在同一目录下载 ZIP 和校验文件，执行 `sha256sum -c radar-v23.zip.sha256`。
 
 引用资料和媒体保留原出处，权利归各自权利人所有。维护方法见离线包内的《使用说明》。
